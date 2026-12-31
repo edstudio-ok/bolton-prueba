@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Body Check de Bolton</title>
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--negro:#000;--placa:#1f1f1f;--placa2:#383838;--amarillo:#ffd740;--texto:#fff;--suave:#d6d6d6;--bien:#6ee08a;--mal:#ffa26b;--titulo:Anton,Impact,sans-serif}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;min-height:100dvh;background:var(--negro);color:var(--texto);font:500 19px/1.4 Archivo,Arial,sans-serif}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+h1:focus{outline:none}
+.muestra{padding:8px 16px;background:#fff;color:#000;text-align:center;font-size:16px;line-height:1.3}
+main{width:100%;max-width:460px;margin:auto;padding:12px 20px 32px}
+h1,h2{font-family:var(--titulo);font-weight:400;line-height:1.15}
+h1{font-size:38px}
+h2{font-size:27px;margin:36px 0 12px}
+p+p{margin-top:8px}
+.suave{color:var(--suave)}
+
+.volver{min-height:48px;padding:0 14px 0 0;background:none;color:var(--amarillo);font-weight:700;text-decoration:none;display:inline-flex;align-items:center}
+.boton{display:block;width:100%;min-height:64px;margin-top:12px;padding:12px 18px;background:var(--placa);color:#fff;font-size:21px;font-weight:700;text-align:center}
+.boton:active{background:var(--placa2)}
+.boton.principal{background:var(--amarillo);color:#000}
+.boton.principal:active{background:#ffe57d}
+.boton.simple{background:none;color:var(--amarillo);min-height:52px;font-size:19px}
+
+/* Entrada */
+.portada{position:relative;overflow:hidden;margin:-12px -20px 20px;padding:104px 20px 0}
+.equis{position:absolute;right:-34px;top:-24px;height:178px}
+.portada h1{position:relative;margin-bottom:12px;font-size:clamp(60px,20vw,88px);line-height:1}
+.opcion{display:block;width:100%;min-height:124px;margin-bottom:14px;padding:18px 48px 18px 20px;background:var(--placa);text-align:left;clip-path:polygon(0 0,100% 0,calc(100% - 40px) 100%,0 100%)}
+.opcion b{display:block;font:400 34px/1.2 var(--titulo);color:var(--amarillo)}
+.opcion span{display:block;font-size:19px;line-height:1.3;color:var(--suave)}
+.opcion.principal{background:var(--amarillo)}
+.opcion.principal b,.opcion.principal span{color:#000}
+.opcion:focus-visible{outline-offset:-6px}
+
+/* Teclado de números */
+.avance{height:6px;margin:4px 0 14px;background:var(--placa2)}
+.avance i{display:block;height:100%;background:var(--amarillo)}
+.numero{display:flex;align-items:baseline;justify-content:center;gap:10px;min-height:74px;margin:10px 0 4px;border-bottom:4px solid var(--amarillo);font:400 48px/1.4 var(--titulo);white-space:nowrap}
+.numero small{font:700 22px Archivo,Arial,sans-serif;color:var(--suave)}
+.numero .vacio{color:#8a8a8a}
+.error{min-height:27px;margin:4px 0 8px;color:var(--mal);font-weight:700}
+.teclas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.teclas button{min-height:60px;background:var(--placa);font:400 30px/1 var(--titulo)}
+.teclas button:active{background:var(--amarillo);color:#000}
+.teclas .borrar{font:700 19px Archivo,Arial,sans-serif}
+.teclas button:disabled{visibility:hidden}
+
+label{display:block;margin-top:18px;font-weight:700}
+input{width:100%;min-height:62px;margin-top:6px;padding:8px 14px;border:2px solid #8a8a8a;border-radius:0;background:#000;font-size:24px}
+input:focus{outline:none;border-color:var(--amarillo)}
+.elegir{text-align:left}
+
+/* Revisar y tablas */
+.lista{list-style:none;padding:0}
+.lista li{border-bottom:1px solid #4a4a4a}
+.lista button,.lista .renglon{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;min-height:58px;padding:8px 0;background:none;text-align:left}
+.lista b{font:400 24px/1.2 var(--titulo);white-space:nowrap;text-align:right}
+.lista em{display:block;font-style:normal;font-size:17px;color:var(--suave)}
+.lista .cambiar{color:var(--amarillo);font-weight:700;font-size:17px}
+
+/* Informe */
+.dato{display:grid;grid-template-columns:1fr auto;align-items:end;gap:0 12px;padding:16px 0;border-bottom:1px solid #4a4a4a}
+.dato .nombre{font-size:20px;font-weight:700}
+.dato .valor{grid-row:1/3;grid-column:2;font:400 46px/1.1 var(--titulo);text-align:right;white-space:nowrap}
+.dato .valor small{font:700 20px Archivo,Arial,sans-serif;color:var(--suave)}
+.cambio{font-size:18px;color:var(--suave)}
+.bien,.mal{font-weight:700}
+.bien{color:var(--bien)}
+.mal{color:var(--mal)}
+.solapas{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.solapas button{min-height:52px;background:var(--placa);font-size:17px;font-weight:700}
+.solapas button[aria-pressed=true]{background:var(--amarillo);color:#000}
+svg.grafico{display:block;width:100%;margin-top:14px}
+.grafico text{fill:var(--suave);font:500 15px Archivo,Arial,sans-serif;text-anchor:middle}
+.grafico .num{fill:#fff;font-weight:700;font-size:17px}
+.grafico .toque{cursor:pointer}
+.nota{padding-left:16px;border-left:6px solid var(--amarillo)}
+details{margin-top:28px}
+summary{min-height:60px;padding:16px 18px;background:var(--placa);font-size:20px;font-weight:700;cursor:pointer}
+.listo{margin:8px 0 18px;padding:14px 18px;background:var(--bien);color:#000;font-weight:700}
+</style>
+</head>
+<body>
+<p class="muestra" id="muestra"></p>
+<main id="app"></main>
+<script>
+/* ---------- DATOS ----------
+   Sin NUBE.google es una muestra: todo queda guardado solo en este navegador.
+   Con NUBE.google lee y guarda en Supabase. La clave es pública: los permisos los controla la base (base-de-datos.sql). */
+const NUBE = { url: 'https://wjcetykqwsiqkiisnals.supabase.co', clave: 'sb_publishable_pnEoKsSPIFug4Y2PLjvUfg_lDGSX9o0', 
+  // Fuera del sitio publicado queda en modo muestra
+  google: location.hostname === 'edstudio-ok.github.io' ? '963666620175-sirk44tidng1keesk3cr18so0egulf8k.apps.googleusercontent.com' : '' };
+const EN_NUBE = !!NUBE.google, CLAVE_SESION = 'bolton-bodycheck-sesion';
+const falla = tipo => Object.assign(new Error(tipo), { tipo });
+const AVISOS = { esperar: 'Se probaron muchos DNI seguidos. Esperá 15 minutos y volvé a intentar.', sesion: 'Se cerró tu cuenta de entrenador. Volvé a entrar con tu Gmail.' };
+const aviso = e => AVISOS[e.tipo] || 'No hay conexión. Revisá internet y probá de nuevo.';
+async function pedir(ruta, cuerpo, acceso) {
+  const c = await fetch(NUBE.url + ruta, { method: 'POST', cache: 'no-store', headers: { apikey: NUBE.clave, 'Content-Type': 'application/json', ...(acceso ? { Authorization: 'Bearer ' + acceso } : {}) }, body: JSON.stringify(cuerpo) });
+  if (c.ok) return c.json();
+  throw falla(c.status === 401 || c.status === 403 || (ruta.startsWith('/auth') && c.status === 400) ? 'sesion' : 'red');
+}
+const leerSesion = () => { try { return JSON.parse(localStorage.getItem(CLAVE_SESION)); } catch { return null; } };
+const guardarSesion = x => localStorage.setItem(CLAVE_SESION, JSON.stringify({ acceso: x.access_token, renovar: x.refresh_token, vence: Date.now() + (x.expires_in - 60) * 1000 }));
+let renovando = null;
+async function acceso() {
+  const x = leerSesion();
+  if (!x) throw falla('sesion');
+  if (Date.now() < x.vence) return x.acceso;
+  renovando ??= pedir('/auth/v1/token?grant_type=refresh_token', { refresh_token: x.renovar }).then(guardarSesion).finally(() => { renovando = null; });
+  await renovando;
+  return leerSesion().acceso;
+}
+const funcion = async (n, cuerpo = {}, conCuenta = ES_PROFE) => pedir('/rest/v1/rpc/' + n, cuerpo, conCuenta ? await acceso() : null);
+const CLAVE = 'bolton-bodycheck-muestra-2', CLAVE_PROFE = 'bolton-bodycheck-profe';
+// Quiénes pueden cargar. En la versión publicada cada uno entra con su Gmail y la base rechaza a cualquier otro.
+const ENTRENADORES = ['Ilian', 'Entrenador 1', 'Entrenador 2'];
+const ES_PROFE = new URLSearchParams(location.search).has('profe');
+const DIAS_ENTRE_TESTEOS = 45;
+const WHATSAPP = '5492954218037';
+let profe = ES_PROFE ? localStorage.getItem(CLAVE_PROFE) : null;
+if (!EN_NUBE && !ENTRENADORES.includes(profe)) profe = null;
+if (EN_NUBE && !leerSesion()) profe = null;
+const hoyISO = () => isoLocal(new Date());
+function isoLocal(d) { return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-'); }
+function ejemplo() {
+  const hace = dias => { const d = new Date(); d.setDate(d.getDate() - dias); return isoLocal(d); };
+  const t = (dias, peso, grasa, agua, musculo, bd, bi, pd, pi, ad, ai, nota) => ({ profe: 'Ilian', fecha: hace(dias), peso, grasa, agua, musculo, bd, bi, pd, pi, ad, ai, nota });
+  return { '11111111': { dni: '11111111', nombre: 'Rosa', apellido: 'Ejemplo', sexo: 'Femenino', nacimiento: '1958-04-12', altura: 160, objetivo: 'Bajar grasa corporal',
+    testeos: [
+      t(125, 74.6, 41.2, 42.1, 25.8, 24.9, 24.1, 27.2, 27.0, 19.5, 17.8, 'Primer testeo.'),
+      t(94, 73.9, 40.6, 42.5, 26.1, 25.1, 24.4, 27.5, 27.3, 20.4, 18.2, ''),
+      t(63, 73.1, 39.9, 43.0, 26.5, 25.4, 24.8, 27.9, 27.6, 21.3, 19.0, ''),
+      t(32, 72.4, 39.1, 43.4, 26.9, 25.7, 25.1, 28.2, 28.0, 22.6, 20.1, 'Muy buena constancia. Seguimos con tres días por semana.') ] },
+    '22222222': { dni: '22222222', nombre: 'Carlos', apellido: 'Inventado', sexo: 'Masculino', nacimiento: '1971-09-03', altura: 176, objetivo: 'Salud y bienestar',
+    testeos: [t(58, 86.2, 29.4, 50.8, 34.2, 30.1, 29.5, 33.0, 32.6, 41.5, 39.8, 'Primer testeo.')] } };
+}
+function leer() { try { return JSON.parse(localStorage.getItem(CLAVE)) || ejemplo(); } catch { return ejemplo(); } }
+async function buscar(dni) {
+  if (!EN_NUBE) return leer()[dni] || null;
+  const s = await funcion('ver_informe', { p_dni: dni });
+  if (s?.esperar) throw falla('esperar');
+  return s;
+}
+async function todos() {
+  return EN_NUBE ? (await funcion('lista_socios')).map(s => ({ ...s, testeos: [{ fecha: s.ultimo }] })) : Object.values(leer());
+}
+async function guardar(ficha, testeo) {
+  if (EN_NUBE) return funcion('guardar_testeo', { p_ficha: ficha, p_testeo: testeo });
+  const todo = leer();
+  const socio = todo[ficha.dni] || { ...ficha, testeos: [] };
+  socio.testeos = socio.testeos.filter(t => t.fecha !== testeo.fecha).concat(testeo).sort((a, b) => a.fecha.localeCompare(b.fecha));
+  todo[ficha.dni] = socio;
+  localStorage.setItem(CLAVE, JSON.stringify(todo));
+  return socio;
+}
+
+/* ---------- MEDIDAS (mismos límites y reglas que el Excel) ---------- */
+const OBJETIVOS = { 'Bajar grasa corporal': -1, 'Ganar masa muscular': 1, 'Recomposición corporal': 0, 'Mejorar rendimiento deportivo': 0, 'Salud y bienestar': 0, 'Rehabilitación / readaptación': 0 };
+const UMBRAL = 10; // diferencia entre lados, en %
+const MEDIDAS = [
+  { id: 'peso', t: 'Peso', u: 'kg', min: 25, max: 300, obligatorio: true },
+  { id: 'grasa', t: 'Grasa corporal', u: '%', min: 2, max: 70 },
+  { id: 'agua', t: 'Agua corporal', u: '%', min: 20, max: 80 },
+  { id: 'musculo', t: 'Masa muscular', u: '%', min: 10, max: 70 },
+  { id: 'bd', t: 'Músculo del brazo derecho', u: '%', min: 1, max: 100 },
+  { id: 'bi', t: 'Músculo del brazo izquierdo', u: '%', min: 1, max: 100 },
+  { id: 'pd', t: 'Músculo de la pierna derecha', u: '%', min: 1, max: 100 },
+  { id: 'pi', t: 'Músculo de la pierna izquierda', u: '%', min: 1, max: 100 },
+  { id: 'ad', t: 'Fuerza de la mano derecha', u: 'kg', min: 0, max: 120 },
+  { id: 'ai', t: 'Fuerza de la mano izquierda', u: 'kg', min: 0, max: 120 }
+];
+const FICHA = ['nombre', 'sexo', 'nacimiento', 'altura', 'objetivo'];
+const hay = v => v !== null && v !== undefined;
+const red = (n, d = 1) => Math.round((n + Number.EPSILON) * 10 ** d) / 10 ** d;
+const num = n => hay(n) ? String(n).replace('.', ',') : '';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const puntos = s => s.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const fecha = f => { const [a, m, d] = f.split('-'); return +d + ' ' + MESES[m - 1] + ' ' + a; };
+function edadAl(nac, dia) { const [a, m, d] = nac.split('-').map(Number), [A, M, D] = dia.split('-').map(Number); return A - a - (M < m || (M === m && D < d) ? 1 : 0); }
+const difLados = (a, b) => hay(a) && hay(b) && Math.max(a, b) > 0 ? red(Math.abs(a - b) / Math.max(a, b) * 100) : null;
+function calcular(s, t) {
+  const masaGrasa = hay(t.grasa) ? red(t.peso * t.grasa / 100) : null;
+  const manos = [t.ad, t.ai].filter(hay);
+  const agarre = manos.length ? Math.max(...manos) : null;
+  return { ...t, imc: red(t.peso / (s.altura / 100) ** 2), masaGrasa, masaMagra: hay(masaGrasa) ? red(t.peso - masaGrasa) : null,
+    agarre, asimetria: difLados(t.ad, t.ai), relativa: hay(agarre) ? red(agarre / t.peso, 2) : null };
+}
+// sentido: 1 = conviene que suba, -1 = conviene que baje, 0 = no se juzga
+const INDICADORES = s => [
+  ['peso', 'Peso', 'kg', OBJETIVOS[s.objetivo] || 0], ['imc', 'Índice de masa corporal', '', OBJETIVOS[s.objetivo] || 0],
+  ['grasa', 'Grasa', '%', -1], ['masaGrasa', 'Kilos de grasa', 'kg', -1], ['masaMagra', 'Kilos sin grasa', 'kg', 1],
+  ['agua', 'Agua', '%', 0], ['musculo', 'Músculo', '%', 1],
+  ['bd', 'Brazo derecho', '%', 1], ['bi', 'Brazo izquierdo', '%', 1], ['pd', 'Pierna derecha', '%', 1], ['pi', 'Pierna izquierda', '%', 1],
+  ['ad', 'Fuerza mano derecha', 'kg', 1], ['ai', 'Fuerza mano izquierda', 'kg', 1], ['agarre', 'Fuerza de mano', 'kg', 1],
+  ['asimetria', 'Diferencia entre manos', '%', -1], ['relativa', 'Fuerza según el peso', '', 1]
+];
+function cambio(ahora, antes, u, sentido) {
+  if (!hay(ahora) || !hay(antes)) return '';
+  const d = red(ahora - antes, 2);
+  if (d === 0) return 'Igual que la vez pasada';
+  const texto = (d > 0 ? '↑ Subió ' : '↓ Bajó ') + num(Math.abs(d)) + (u ? ' ' + u : '');
+  if (!sentido) return texto;
+  return texto + '. ' + ((d > 0) === (sentido > 0) ? '<span class="bien">Mejoró</span>' : '<span class="mal">Empeoró</span>');
+}
+
+/* ---------- PANTALLAS ---------- */
+const app = document.getElementById('app');
+let socio = null;     // a quién se está mirando
+let borrador = null;  // testeo que se está cargando
+let teclado = null;   // teclado de números en pantalla
+let recien = false;
+
+function ir(vista, reemplazar) {
+  history[reemplazar ? 'replaceState' : 'pushState'](vista, '');
+  mostrar(vista);
+}
+addEventListener('popstate', e => mostrar(e.state || base()));
+const base = () => ({ p: ES_PROFE ? (profe ? 'panel' : 'entrar') : 'inicio' });
+function mostrar(v) {
+  teclado = null;
+  if (ES_PROFE ? !profe || v.p === 'inicio' : ['entrar', 'panel', 'confirmar', 'paso', 'revisar'].includes(v.p)) v = base();
+  if (['informe', 'confirmar', 'pedir'].includes(v.p) && !socio) v = base();
+  if ((v.p === 'paso' || v.p === 'revisar') && !borrador) v = base();
+  PANTALLAS[v.p](v);
+  scrollTo(0, 0);
+  const h = app.querySelector('h1');
+  if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+}
+const al = (sel, f) => app.querySelectorAll(sel).forEach(b => { b.onclick = () => f(b); });
+const VOLVER = '<button class="volver" data-volver>‹ Volver</button>';
+function pintar(html) { app.innerHTML = html; al('[data-volver]', () => history.back()); }
+function terminar() { socio = null; borrador = null; ir(base()); }
+
+/* Teclado grande: sirve para DNI, fecha, altura y medidas */
+function ponerTeclado({ valor = '', unidad = '', coma = false, largo, formato = x => x, vacio = '0', seguir }) {
+  const caja = app.querySelector('[data-teclado]');
+  caja.innerHTML = `<div class="numero" role="status"><span id="cifra"></span>${unidad ? `<small>${unidad}</small>` : ''}</div>
+    <p class="error" id="error" role="alert"></p>
+    <div class="teclas">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-t="${n}">${n}</button>`).join('')}
+    <button data-t="," aria-label="coma" ${coma ? '' : 'disabled'}>,</button><button data-t="0">0</button><button class="borrar" data-t="x">Borrar</button></div>
+    <button class="boton principal" id="seguir">Seguir</button>`;
+  const ver = () => { const c = document.getElementById('cifra'); c.textContent = valor ? formato(valor) : vacio; c.className = valor ? '' : 'vacio'; };
+  const error = t => { document.getElementById('error').textContent = t; };
+  const tocar = k => {
+    error('');
+    if (k === 'x') valor = valor.slice(0, -1);
+    else if (k === ',') { if (coma && valor && !valor.includes(',')) valor += ','; }
+    else if (valor.length < largo && !/,\d\d$/.test(valor)) valor = coma && valor === '0' ? k : valor + k;
+    ver();
+  };
+  let ocupado = false;
+  const listo = async () => {
+    if (ocupado) return;
+    ocupado = true;
+    try { const e = await seguir(valor); if (e) error(e); } catch (e) { if (document.getElementById('error')) error(aviso(e)); }
+    ocupado = false;
+  };
+  al('[data-t]', b => tocar(b.dataset.t));
+  document.getElementById('seguir').onclick = listo;
+  teclado = { tocar, listo };
+  ver();
+}
+addEventListener('keydown', e => {
+  if (!teclado || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (/^\d$/.test(e.key)) teclado.tocar(e.key);
+  else if (e.key === ',' || e.key === '.') teclado.tocar(',');
+  else if (e.key === 'Backspace') teclado.tocar('x');
+  else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') teclado.listo();
+  else return;
+  e.preventDefault();
+});
+
+const PORTADA = `<header class="portada"><svg class="equis" viewBox="320 5 460 494" aria-hidden="true" fill="#ffd740"><path d="M360 13h85q12 0 18 10l134 207-160 249q-8 12-22 12h-87l169-261z"/><path d="M656 13h82L613 207l-47-74 74-111q6-9 16-9zM613 250l158 241h-82q-14 0-22-12L566 325z"/></svg><h1>Body Check</h1>`;
+let AVISO_ENTRADA = '';
+function salir() {
+  const x = leerSesion();
+  if (EN_NUBE && x) fetch(NUBE.url + '/auth/v1/logout?scope=local', { method: 'POST', headers: { apikey: NUBE.clave, Authorization: 'Bearer ' + x.acceso } }).catch(() => {});
+  profe = null; localStorage.removeItem(CLAVE_PROFE); localStorage.removeItem(CLAVE_SESION);
+}
+async function entrarConGoogle() {
+  pintar(`${PORTADA}<p>Para entrenadores. Entrá con tu Gmail.</p></header><div id="google" style="min-height:48px"></div>
+    <p class="error" id="error" role="alert">${AVISO_ENTRADA}</p><a class="volver" href="?">‹ Volver</a>`);
+  AVISO_ENTRADA = '';
+  const decir = t => { const e = document.getElementById('error'); if (e) e.textContent = t; };
+  try {
+    if (!window.google?.accounts) await new Promise((si, no) => { const g = document.createElement('script'); g.src = 'https://accounts.google.com/gsi/client'; g.onload = si; g.onerror = no; document.head.append(g); });
+    const nonce = crypto.randomUUID() + crypto.randomUUID();
+    const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(nonce)))].map(b => b.toString(16).padStart(2, '0')).join('');
+    google.accounts.id.initialize({ client_id: NUBE.google, nonce: hash, callback: async r => {
+      decir('Entrando…');
+      try {
+        guardarSesion(await pedir('/auth/v1/token?grant_type=id_token', { provider: 'google', id_token: r.credential, nonce }));
+        const nombre = await funcion('quien_soy');
+        if (!nombre) { salir(); decir('Ese Gmail no está habilitado para cargar testeos.'); return; }
+        profe = nombre; localStorage.setItem(CLAVE_PROFE, nombre); ir({ p: 'panel' }, true);
+      } catch { salir(); decir('No se pudo entrar. Probá de nuevo.'); }
+    } });
+    const lugar = document.getElementById('google');
+    if (lugar) google.accounts.id.renderButton(lugar, { theme: 'filled_black', size: 'large', text: 'continue_with', width: 320, locale: 'es-419' });
+  } catch { decir('No se pudo abrir el ingreso de Google. Revisá internet y recargá la página.'); }
+}
+const PANTALLAS = {
+  inicio() {
+    socio = null; borrador = null;
+    pintar(`${PORTADA}<p>¿Ya te hiciste el testeo?</p></header>
+      <button class="opcion principal" data-ver><b>Sí, ver mi informe</b><span>Entrás con tu DNI</span></button>
+      <button class="opcion" data-pedir><b>Todavía no</b><span>Cómo pedir tu testeo</span></button>
+      <a class="volver" href="${EN_NUBE ? 'https://edstudio-ok.github.io/bolton/' : '../index.html'}">‹ Volver a Bolton</a>
+      ${(EN_NUBE ? leerSesion() && localStorage.getItem(CLAVE_PROFE) : ENTRENADORES.includes(localStorage.getItem(CLAVE_PROFE))) ? '<a class="boton" style="text-decoration:none;padding-top:17px" href="?profe">Hacer un testeo a un socio</a>' : ''}`); // solo en el celular donde ya entró un entrenador
+    al('[data-ver]', () => ir({ p: 'dni', modo: 'ver' }));
+    al('[data-pedir]', () => { socio = { nuevo: true, testeos: [] }; ir({ p: 'pedir' }); });
+  },
+
+  // Socio sin informe: no puede cargar nada, se lo pide al entrenador
+  pedir() {
+    const texto = 'Hola, quiero hacerme el Body Check.';
+    pintar(`${VOLVER}<h1>${socio.dni ? 'Todavía no tenés informe' : 'Pedí tu testeo'}</h1>
+      ${socio.dni ? `<p class="suave">No hay ningún testeo con este DNI:</p><div class="numero">${puntos(socio.dni)}</div>` : ''}
+      <p style="margin-top:14px">Pedíselo a Ilian o a tu entrenador en el gimnasio. Te miden, y después ves tu informe acá con tu DNI.</p>
+      <a class="boton principal" style="text-decoration:none;margin-top:22px;padding-top:17px" href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}" target="_blank" rel="noopener">Pedirlo por WhatsApp</a>
+      ${socio.dni ? '<button class="boton" data-volver>El DNI está mal, cambiarlo</button>' : ''}`);
+    al('[data-volver]', () => history.back());
+  },
+
+  // En la muestra hace de cuenta que ya se entró con el Gmail de cada uno
+  entrar() {
+    if (EN_NUBE) return entrarConGoogle();
+    pintar(`${PORTADA}<p>Para entrenadores. ¿Quién sos?</p></header>
+      ${ENTRENADORES.map((e, k) => `<button class="opcion${k ? '' : ' principal'}" style="min-height:96px" data-e="${esc(e)}"><b>${esc(e)}</b><span>Entrar con mi Gmail</span></button>`).join('')}
+      <a class="volver" href="?">‹ Volver</a>`);
+    al('[data-e]', b => { profe = b.dataset.e; localStorage.setItem(CLAVE_PROFE, profe); ir({ p: 'panel' }, true); });
+  },
+
+  async panel() {
+    socio = null; borrador = null;
+    const dias = s => Math.round((new Date(hoyISO()) - new Date(s.testeos.at(-1).fecha)) / 864e5);
+    let lista = [];
+    try { lista = await todos(); } catch (e) {
+      if (e.tipo === 'sesion') { salir(); AVISO_ENTRADA = aviso(e); return ir({ p: 'entrar' }, true); }
+      pintar(`<h1 style="margin-top:12px">Hola, ${esc(profe)}</h1><p class="error" role="alert">${aviso(e)}</p><button class="boton principal" data-otra>Probar de nuevo</button>`);
+      return al('[data-otra]', () => PANTALLAS.panel());
+    }
+    lista.sort((a, b) => dias(b) - dias(a));
+    pintar(`<h1 style="margin-top:12px">Hola, ${esc(profe)}</h1>
+      <button class="opcion principal" style="margin-top:18px" data-testear><b>Hacer un testeo</b><span>Con el DNI del socio</span></button>
+      <h2>Socios</h2><p class="suave">Primero, los que hace más que no se testean.</p>
+      ${lista.length ? '' : '<p>Todavía no hay socios cargados.</p>'}<ul class="lista">${lista.map(s => { const d = dias(s); return `<li><button data-s="${s.dni}"><span>${esc(s.nombre)} ${esc(s.apellido)}<em>${d ? `Hace ${d} ${d === 1 ? 'día' : 'días'}` : 'Hoy'}</em></span><span class="${d > DIAS_ENTRE_TESTEOS ? 'mal' : 'bien'}">${d > DIAS_ENTRE_TESTEOS ? 'Le toca' : 'Al día'}</span></button></li>`; }).join('')}</ul>
+      <button class="boton simple" data-salir style="margin-top:24px">Salir de mi cuenta</button>`);
+    al('[data-testear]', () => ir({ p: 'dni', modo: 'testear' }));
+    al('[data-s]', async b => { try { socio = await buscar(b.dataset.s); ir({ p: 'confirmar' }); } catch (e) { b.querySelector('em').textContent = aviso(e); } });
+    al('[data-salir]', () => { salir(); ir({ p: 'entrar' }, true); });
+  },
+
+  dni({ modo }) {
+    pintar(`${VOLVER}<h1>${ES_PROFE ? 'DNI del socio' : 'Poné tu DNI'}</h1><p class="suave">${modo === 'ver' ? 'Para ver tu informe.' : 'Para empezar el testeo.'}</p><div data-teclado></div>`);
+    ponerTeclado({ largo: 8, formato: puntos, vacio: ES_PROFE ? 'DNI' : 'Tu DNI', seguir: async dni => {
+      if (+dni < 1000000) return dni ? 'Faltan números. Revisá el DNI.' : 'Escribí el DNI con los números de abajo.';
+      dni = String(+dni);
+      const s = await buscar(dni);
+      socio = s || { dni, nuevo: true, testeos: [] };
+      ir({ p: ES_PROFE ? 'confirmar' : s ? 'informe' : 'pedir' });
+    } });
+  },
+
+  confirmar() {
+    const dni = puntos(socio.dni);
+    const deHoy = socio.testeos.find(t => t.fecha === hoyISO());
+    if (socio.nuevo) {
+      pintar(`${VOLVER}<h1>Es un socio nuevo</h1>
+        <p class="suave">No hay ningún testeo con este DNI:</p><div class="numero">${dni}</div>
+        <button class="boton principal" data-si>Cargar su primer testeo</button>
+        <button class="boton" data-volver>El DNI está mal, cambiarlo</button>`);
+    } else {
+      pintar(`${VOLVER}<h1>${esc(socio.nombre)} ${esc(socio.apellido)}</h1>
+        <p class="suave">${deHoy ? 'Ya tiene un testeo cargado hoy.' : `Su último testeo fue el ${fecha(socio.testeos.at(-1).fecha)}.`}</p>
+        <div class="numero">${dni}</div>
+        <button class="boton principal" data-si>${deHoy ? 'Corregir el testeo de hoy' : 'Empezar el testeo'}</button>
+        <button class="boton" data-ver>Ver su informe</button>
+        <button class="boton simple" data-volver>No es esta persona</button>`);
+    }
+    al('[data-ver]', () => ir({ p: 'informe' }));
+    al('[data-si]', () => {
+      const { testeos, nuevo, ...ficha } = socio;
+      borrador = { ficha: { ...ficha }, testeo: deHoy ? { ...deHoy } : { fecha: hoyISO(), nota: '' }, nuevo: !!nuevo, antes: testeos.filter(t => t.fecha < hoyISO()).at(-1) };
+      ir(deHoy ? { p: 'revisar' } : { p: 'paso', n: nuevo ? 0 : FICHA.length });
+    });
+  },
+
+  // n recorre primero los datos personales (solo la primera vez) y después las medidas
+  paso({ n, corregir }) {
+    const f = borrador.ficha, esFicha = n < FICHA.length;
+    const i = esFicha ? n : n - FICHA.length, total = esFicha ? FICHA.length : MEDIDAS.length;
+    const sigue = () => ir(corregir || n + 1 === FICHA.length + MEDIDAS.length ? { p: 'revisar' } : { p: 'paso', n: n + 1 });
+    const cabeza = (t, ayuda) => pintar(`${VOLVER}<p class="suave">${esFicha ? 'Datos del socio' : 'Medidas'}: ${i + 1} de ${total}</p><div class="avance"><i style="width:${(i + 1) / total * 100}%"></i></div><h1>${t}</h1>${ayuda ? `<p class="suave">${ayuda}</p>` : ''}<div data-teclado></div>`);
+    const elegir = (campo, opciones) => {
+      app.querySelector('[data-teclado]').innerHTML = opciones.map(o => `<button class="boton elegir${f[campo] === o ? ' principal' : ''}" data-o="${esc(o)}">${esc(o)}</button>`).join('');
+      al('[data-o]', b => { f[campo] = b.dataset.o; sigue(); });
+    };
+    if (!esFicha) {
+      const m = MEDIDAS[i], prev = borrador.antes?.[m.id];
+      cabeza(m.t, hay(prev) ? `La vez pasada: ${num(prev)} ${m.u}` : i < 8 ? 'Copiá el número de la balanza.' : 'Copiá el número del aparato de fuerza.');
+      ponerTeclado({ valor: num(borrador.testeo[m.id]), unidad: m.u, coma: true, largo: 6, seguir: v => {
+        const x = v === '' ? NaN : parseFloat(v.replace(',', '.'));
+        if (isNaN(x)) return m.obligatorio ? 'Escribí el peso para seguir.' : 'Escribí el número o tocá "No lo medí".';
+        if (x < m.min || x > m.max) return `Tiene que estar entre ${m.min} y ${m.max}. ¿Falta la coma?`;
+        borrador.testeo[m.id] = x; sigue();
+      } });
+      if (!m.obligatorio) {
+        app.insertAdjacentHTML('beforeend', '<button class="boton simple" data-saltar>No lo medí</button>');
+        al('[data-saltar]', () => { borrador.testeo[m.id] = null; sigue(); });
+      }
+      return;
+    }
+    const campo = FICHA[n];
+    if (campo === 'nombre') {
+      cabeza('¿Cómo se llama?');
+      app.querySelector('[data-teclado]').innerHTML = `<form novalidate><label>Nombre<input name="nombre" autocomplete="off" autocapitalize="words" maxlength="40" value="${esc(f.nombre)}"></label>
+        <label>Apellido<input name="apellido" autocomplete="off" autocapitalize="words" maxlength="40" value="${esc(f.apellido)}"></label>
+        <p class="error" id="error" role="alert"></p><button class="boton principal">Seguir</button></form>`;
+      app.querySelector('form').onsubmit = e => {
+        e.preventDefault();
+        const d = new FormData(e.target), a = d.get('nombre').trim(), b = d.get('apellido').trim();
+        if (!a || !b) { document.getElementById('error').textContent = a ? 'Falta el apellido.' : 'Falta el nombre.'; return; }
+        f.nombre = a; f.apellido = b; sigue();
+      };
+    }
+    if (campo === 'sexo') { cabeza('Sexo', 'El mismo que se carga en la balanza.'); elegir('sexo', ['Femenino', 'Masculino']); }
+    if (campo === 'objetivo') { cabeza('¿Qué quiere lograr?'); elegir('objetivo', Object.keys(OBJETIVOS)); }
+    if (campo === 'altura') {
+      cabeza('¿Cuánto mide?', 'En centímetros. Por ejemplo, 165.');
+      ponerTeclado({ valor: num(f.altura), unidad: 'cm', largo: 3, seguir: v => {
+        if (+v < 100 || +v > 230) return 'Escribila en centímetros, entre 100 y 230.';
+        f.altura = +v; sigue();
+      } });
+    }
+    if (campo === 'nacimiento') {
+      cabeza('¿Cuándo nació?', 'Día, mes y año. Por ejemplo, 05 03 1958.');
+      ponerTeclado({ valor: f.nacimiento ? f.nacimiento.split('-').reverse().join('') : '', largo: 8, vacio: 'día/mes/año',
+        formato: v => [v.slice(0, 2), v.slice(2, 4), v.slice(4)].filter(Boolean).join('/'), seguir: v => {
+          const iso = [v.slice(4), v.slice(2, 4), v.slice(0, 2)].join('-'), d = new Date(iso + 'T12:00:00');
+          if (v.length < 8) return 'Faltan números: dos del día, dos del mes y cuatro del año.';
+          if (isNaN(d) || isoLocal(d) !== iso || iso < '1920-01-01' || iso >= hoyISO()) return 'Esa fecha no existe. Revisala.';
+          f.nacimiento = iso; sigue();
+        } });
+    }
+  },
+
+  revisar() {
+    const { ficha: f, testeo: t, nuevo } = borrador;
+    const fila = (n, nombre, valor) => `<li><button data-n="${n}"><span>${nombre}<span class="cambiar"> Cambiar</span></span><b>${valor}</b></button></li>`;
+    pintar(`${VOLVER}<h1>Revisá los números</h1><p class="suave">Si hay algo mal, tocalo y lo cambiás.</p>
+      <ul class="lista">${nuevo ? fila(0, 'Nombre', esc(f.nombre + ' ' + f.apellido)) + fila(1, 'Sexo', f.sexo) + fila(2, 'Nacimiento', f.nacimiento.split('-').reverse().join('/')) + fila(3, 'Altura', f.altura + ' cm') : ''}
+      ${MEDIDAS.map((m, i) => fila(FICHA.length + i, m.t, hay(t[m.id]) ? num(t[m.id]) + ' ' + m.u : 'No medido')).join('')}</ul>
+      <label>Comentario para el socio (si hace falta)<input id="nota" maxlength="200" autocomplete="off" value="${esc(t.nota)}"></label>
+      <p class="error" id="error" role="alert"></p>
+      <button class="boton principal" data-guardar>Guardar y ver el informe</button>`);
+    document.getElementById('nota').oninput = e => { t.nota = e.target.value; };
+    al('[data-n]', b => ir({ p: 'paso', n: +b.dataset.n, corregir: true }));
+    al('[data-guardar]', async b => {
+      b.disabled = true;
+      t.profe = profe;
+      try { socio = await guardar(f, t); }
+      catch (e) { b.disabled = false; document.getElementById('error').textContent = 'No se guardó. ' + aviso(e); return; }
+      borrador = null; recien = true;
+      ir({ p: 'informe' }, true);
+    });
+  },
+
+  informe({ i }) {
+    const s = socio, lista = s.testeos.map(t => calcular(s, t));
+    i = i ?? lista.length - 1;
+    const t = lista[i], a = lista[i - 1], ind = INDICADORES(s);
+    const de = id => ind.find(x => x[0] === id);
+    const dato = id => { const [, n, u, sen] = de(id);
+      return `<div class="dato"><span class="nombre">${n}</span><span class="valor">${hay(t[id]) ? num(t[id]) + ` <small>${u}</small>` : '<small>No medido</small>'}</span><span class="cambio">${a ? cambio(t[id], a[id], u, sen) : ''}</span></div>`; };
+    const lados = (x, y, quien) => { const d = difLados(x, y); return d === null ? '' : `<p>${quien}: ${d > UMBRAL ? `hay ${num(d)} % de diferencia entre un lado y el otro. Mostráselo al profe.` : 'los dos lados están parejos.'}</p>`; };
+    const imc = t.imc < 18.5 ? 'bajo peso' : t.imc < 25 ? 'peso normal' : t.imc < 30 ? 'sobrepeso' : 'obesidad';
+    const edad = edadAl(s.nacimiento, t.fecha);
+    pintar(`${recien ? '<p class="listo" role="status">Listo, el testeo quedó guardado.</p>' : VOLVER}
+      <h1>${esc(s.nombre)} ${esc(s.apellido)}</h1>
+      <p class="suave">Testeo ${i + 1} de ${lista.length}, del ${fecha(t.fecha)}${t.profe ? `, con ${esc(t.profe)}` : ''}</p>
+      <p class="suave">${edad} años, ${s.altura} cm. Objetivo: ${esc(s.objetivo.toLowerCase())}</p>
+      <h2>Cómo estás</h2>${['peso', 'grasa', 'musculo', 'agarre'].map(dato).join('')}
+      <p class="suave" style="margin-top:14px">${a ? `Comparado con el testeo del ${fecha(a.fecha)}.` : i ? '' : 'Es el primer testeo. En el próximo vas a ver cuánto cambiaste.'}</p>
+      ${t.nota ? `<h2>Comentario del profe</h2><p class="nota">${esc(t.nota)}</p>` : ''}
+      ${lista.length > 1 ? `<h2>Mes a mes</h2><div class="solapas">${[['peso', 'Peso'], ['grasa', 'Grasa'], ['musculo', 'Músculo'], ['agarre', 'Fuerza']].map(([id, n]) => `<button data-g="${id}" aria-pressed="false">${n}</button>`).join('')}</div><div id="grafico"></div>` : ''}
+      <h2>Para tener en cuenta</h2>
+      <p>Índice de masa corporal ${num(t.imc)}${edad >= 18 ? `: ${imc}, según la tabla de la OMS para adultos` : ''}.</p>
+      ${lados(t.bd, t.bi, 'Músculo de los brazos')}${lados(t.pd, t.pi, 'Músculo de las piernas')}${lados(t.ad, t.ai, 'Fuerza de las manos')}
+      <details><summary>Ver todos los números</summary><ul class="lista">${ind.map(([id, n, u, sen]) => `<li><div class="renglon"><span>${n}<em>${a ? cambio(t[id], a[id], u, sen) : ''}</em></span><b>${hay(t[id]) ? num(t[id]) + ' ' + u : 'No medido'}</b></div></li>`).join('')}</ul></details>
+      ${lista.length > 1 ? `<h2>Todos los testeos</h2><ul class="lista">${lista.map((x, k) => `<li><button data-i="${k}"><span>${fecha(x.fecha)}<span class="cambiar"> ${k === i ? 'Lo estás viendo' : 'Ver'}</span></span><b>${num(x.peso)} kg</b></button></li>`).reverse().join('')}</ul>` : ''}
+      <button class="boton principal" data-fin style="margin-top:32px">Terminar</button>`);
+    recien = false;
+    al('[data-fin]', terminar);
+    al('[data-i]', b => ir({ p: 'informe', i: +b.dataset.i }));
+    if (lista.length > 1) {
+      const ver = id => { app.querySelectorAll('[data-g]').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === id)); graficar(lista, id, de(id)[1], de(id)[2]); };
+      al('[data-g]', b => ver(b.dataset.g));
+      ver('peso');
+    }
+  }
+};
+
+/* Una línea por medida, con los últimos 6 testeos para que los números se lean grandes */
+function graficar(lista, id, nombre, u) {
+  const caja = document.getElementById('grafico'), p = lista.filter(t => hay(t[id])).slice(-6);
+  if (p.length < 2) { caja.innerHTML = '<p class="suave" style="margin-top:14px">Hacen falta dos testeos con esta medida para armar el gráfico.</p>'; return; }
+  const W = 335, H = 190, vs = p.map(t => t[id]), lo = Math.min(...vs), rango = Math.max(...vs) - lo || 1;
+  const X = k => 32 + k * (W - 64) / (p.length - 1), Y = v => 138 - (v - lo) / rango * 96;
+  caja.innerHTML = `<svg class="grafico" viewBox="0 0 ${W} ${H}" role="img" aria-label="${nombre}: ${p.map(t => fecha(t.fecha) + ', ' + num(t[id]) + ' ' + u).join('; ')}">
+    <line x1="10" x2="${W - 10}" y1="160" y2="160" stroke="#4a4a4a"/>
+    <polyline points="${p.map((t, k) => X(k) + ',' + Y(t[id])).join(' ')}" fill="none" stroke="#ffd740" stroke-width="3" stroke-linejoin="round"/>
+    ${p.map((t, k) => `<g class="toque" data-k="${k}"><rect x="${X(k) - 24}" y="0" width="48" height="${H}" fill="transparent"/><circle cx="${X(k)}" cy="${Y(t[id])}" r="6" fill="#ffd740" stroke="#000" stroke-width="2"/><text class="num" x="${X(k)}" y="${Y(t[id]) - 15}">${num(t[id])}</text><text x="${X(k)}" y="181">${+t.fecha.slice(8)} ${MESES[t.fecha.slice(5, 7) - 1]}</text></g>`).join('')}</svg>
+    <p id="punto" role="status"></p>`;
+  const marcar = k => {
+    caja.querySelectorAll('circle').forEach((c, j) => c.setAttribute('r', j === k ? 9 : 6));
+    document.getElementById('punto').innerHTML = `${fecha(p[k].fecha)}: <b>${num(p[k][id])} ${u}</b>`;
+  };
+  caja.querySelectorAll('.toque').forEach(g => { g.onclick = g.onmouseenter = () => marcar(+g.dataset.k); });
+  marcar(p.length - 1);
+}
+
+document.getElementById('muestra').innerHTML = EN_NUBE ? 'Versión de prueba' : ES_PROFE
+  ? 'Muestra: así lo ve un entrenador. <a href="?" style="color:#000">Ver como socio</a>'
+  : 'Muestra: DNI <b>11111111</b>. <a href="?profe" style="color:#000">Ver como entrenador</a>';
+history.replaceState(base(), '');
+mostrar(base());
+</script>
+</body>
+</html>
