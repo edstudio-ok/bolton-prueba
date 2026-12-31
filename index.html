@@ -155,6 +155,19 @@ async function buscar(dni) {
 async function todos() {
   return EN_NUBE ? (await funcion('lista_socios')).map(s => ({ ...s, testeos: [{ fecha: s.ultimo }] })) : Object.values(leer());
 }
+// Una fila por testeo. Punto y coma, coma decimal y BOM: así lo abre bien el Excel en español
+async function copia() {
+  const fichas = EN_NUBE ? await funcion('copia_testeos') : Object.values(leer());
+  const datos = ['dni', 'nombre', 'apellido', 'sexo', 'nacimiento', 'altura', 'objetivo'];
+  const celda = v => {
+    if (typeof v === 'number') return String(v).replace('.', ',');
+    const t = String(v ?? '');
+    return '"' + (/^[=+\-@\t\r]/.test(t) ? "'" : '') + t.replace(/"/g, '""') + '"';
+  };
+  const filas = [['DNI', 'Nombre', 'Apellido', 'Sexo', 'Nacimiento', 'Altura (cm)', 'Objetivo', 'Fecha', ...MEDIDAS.map(m => `${m.t} (${m.u})`), 'Comentario', 'Entrenador']];
+  for (const f of fichas) for (const t of f.testeos) filas.push([...datos.map(d => f[d]), t.fecha, ...MEDIDAS.map(m => t[m.id]), t.nota, t.profe]);
+  return { testeos: filas.length - 1, texto: '\ufeff' + filas.map(x => x.map(celda).join(';')).join('\r\n') };
+}
 async function guardar(ficha, testeo) {
   if (EN_NUBE) return funcion('guardar_testeo', { p_ficha: ficha, p_testeo: testeo });
   const todo = leer();
@@ -357,9 +370,23 @@ const PANTALLAS = {
       <button class="opcion principal" style="margin-top:18px" data-testear><b>Hacer un testeo</b><span>Con el DNI del socio</span></button>
       <h2>Socios</h2><p class="suave">Primero, los que hace más que no se testean.</p>
       ${lista.length ? '' : '<p>Todavía no hay socios cargados.</p>'}<ul class="lista">${lista.map(s => { const d = dias(s); return `<li><button data-s="${s.dni}"><span>${esc(s.nombre)} ${esc(s.apellido)}<em>${d ? `Hace ${d} ${d === 1 ? 'día' : 'días'}` : 'Hoy'}</em></span><span class="${d > DIAS_ENTRE_TESTEOS ? 'mal' : 'bien'}">${d > DIAS_ENTRE_TESTEOS ? 'Le toca' : 'Al día'}</span></button></li>`; }).join('')}</ul>
+      ${lista.length ? '<h2>Copia de seguridad</h2><p class="suave">Baja todos los testeos para abrir en Excel. Hacelo una vez por mes y guardala bien: tiene datos de los socios.</p><button class="boton" data-copia>Bajar copia</button><p id="copia" role="status"></p>' : ''}
       <button class="boton simple" data-salir style="margin-top:24px">Salir de mi cuenta</button>`);
     al('[data-testear]', () => ir({ p: 'dni', modo: 'testear' }));
     al('[data-s]', async b => { try { socio = await buscar(b.dataset.s); ir({ p: 'confirmar' }); } catch (e) { b.querySelector('em').textContent = aviso(e); } });
+    al('[data-copia]', async b => {
+      const decir = document.getElementById('copia');
+      b.disabled = true; decir.textContent = 'Preparando…';
+      try {
+        const c = await copia(), a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([c.texto], { type: 'text/csv;charset=utf-8' }));
+        a.download = `Bolton Body Check ${hoyISO()}.csv`;
+        document.body.append(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+        decir.textContent = `Copia bajada: ${c.testeos} ${c.testeos === 1 ? 'testeo' : 'testeos'}. Está en las descargas.`;
+      } catch (e) { decir.textContent = 'No se bajó. ' + aviso(e); }
+      b.disabled = false;
+    });
     al('[data-salir]', () => { salir(); ir({ p: 'entrar' }, true); });
   },
 
