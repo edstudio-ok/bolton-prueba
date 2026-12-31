@@ -328,7 +328,7 @@ const PANTALLAS = {
     const texto = 'Hola, quiero hacerme el Body Check.';
     pintar(`${VOLVER}<h1>${socio.dni ? 'Todavía no tenés informe' : 'Pedí tu testeo'}</h1>
       ${socio.dni ? `<p class="suave">No hay ningún testeo con este DNI:</p><div class="numero">${puntos(socio.dni)}</div>` : ''}
-      <p style="margin-top:14px">Pedíselo a Ilian o a tu entrenador en el gimnasio. Te miden, y después ves tu informe acá con tu DNI.</p>
+      <p style="margin-top:14px">Pedilo en recepción o al profe de turno. Te miden, y después ves tu informe acá con tu DNI.</p>
       <a class="boton principal" style="text-decoration:none;margin-top:22px;padding-top:17px" href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}" target="_blank" rel="noopener">Pedirlo por WhatsApp</a>
       ${socio.dni ? '<button class="boton" data-volver>El DNI está mal, cambiarlo</button>' : ''}`);
     al('[data-volver]', () => history.back());
